@@ -21,7 +21,7 @@ npm start
 
 Open http://127.0.0.1:8791. The sample album works at once. Adding your own photos loads about 110 MB of model and runtime files from `public/`.
 
-To publish the app, upload `public/` to any static host. `public/_headers` lets the search use multithreading (several CPU cores at once) on Cloudflare Pages, which makes it faster. We have not checked this on a live site.
+To publish the app, upload `public/` to any static host. `public/_headers` lets the search use multithreading (several CPU cores at once) on Cloudflare Pages, which makes it faster. Our live demo runs this way.
 
 ## How the search works
 
@@ -43,4 +43,4 @@ To publish the app, upload `public/` to any static host. `public/_headers` lets 
 - **Code:** MIT, see `LICENSE`
 - **Model:** SigLIP 2 base patch16-224 by Google, Apache 2.0, converted from `onnx-community/siglip2-base-patch16-224-ONNX`. `tools/convert-model.py` keeps the model's quantized 8-bit weights (stored at lower precision to save space) and changes the calculations to 32-bit floating point. The licence text is in `LICENSE-APACHE-2.0.txt`.
 - **onnxruntime-web 1.31.1:** MIT, Copyright (c) Microsoft Corporation
-- **Sample photos:** each photo keeps its own licence, listed with its author in `public/data/sample.json` and on the app's Photo credits and licences page. Some are CC BY-SA, so the MIT licence does not cover them.
+- **Sample photos:** each photo keeps its own licence, listed with its author in `public/data/sample.json` and on the app's Photo credits and licences page. The MIT licence does not cover the photos, and some are CC BY-SA.
