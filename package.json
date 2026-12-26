@@ -1,0 +1,1 @@
+{"name":"care-update","private":true,"version":"0.1.0","type":"module","scripts":{"start":"node server.mjs"},"dependencies":{"onnxruntime-web":"1.31.1"},"devDependencies":{"playwright-core":"1.66.1"}}

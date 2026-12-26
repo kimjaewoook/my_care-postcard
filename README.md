@@ -1,0 +1,46 @@
+# Care Postcard
+
+A web app that helps animal rescuers show monthly supporters what their money paid for. AI finds a fitting photo on the rescuer's own device, and the rescuer sends one postcard a month.
+
+Made for the PetFinder.my AI Fur Good hackathon on Kaggle.
+
+## What is real and what is simulated
+
+- **Works:** photo search, message drafts, receipts, monthly totals, postcards, starting and stopping support
+- **Simulated:** payments, monthly renewals and sending. Nobody is charged or messaged.
+- **Storage:** everything stays in the visitor's browser. There is no server database, so a shared link opens only on the device that made it.
+
+## Run it
+
+You need Node.js 22 or later.
+
+```bash
+npm install
+npm start
+```
+
+Open http://127.0.0.1:8791. The sample album works at once. Adding your own photos loads about 110 MB of model and runtime files from `public/`.
+
+To publish the app, upload `public/` to any static host. `public/_headers` lets the search use several processor cores on Cloudflare Pages, which makes it faster. We have not checked this on a live site.
+
+## How the search works
+
+1. `public/js/finder-worker.js` turns each photo into 768 numbers with the image half of SigLIP 2.
+2. `public/data/kinds.json` holds the numbers for the phrases behind each kind of photo, such as *eating* or *resting*. `tools/build-phrases.py` made them.
+3. `public/js/rank.js` ranks the photos and shows near-identical shots once.
+
+`notebook/care-postcard.ipynb` tests this ranking and explains the limits.
+
+## Tests
+
+- `node test/rank-parity.mjs test/rank-cases.json` compares the JavaScript ranking with results from the Notebook.
+- `test/flow.mjs` and `test/cases.mjs` click through the app in Chrome. Set `CHROME` to your Chrome file. Both need at least eight photos of your own in `test-output/big/`.
+- The scripts in `tools/` rebuild the phrase numbers and model files. They expect the original model files in `../model-test/input/model/`. You do not need them to run the app.
+- `test/limit.mjs` checks the limit of three new monthly gifts an hour, which makes testing stolen cards harder. It needs only `CHROME`.
+
+## Licences
+
+- **Code:** MIT, see `LICENSE`
+- **Model:** SigLIP 2 base patch16-224 by Google, Apache 2.0, converted from `onnx-community/siglip2-base-patch16-224-ONNX`. `tools/convert-model.py` keeps the model's values and changes only how a browser calculates with them. The licence text is in `LICENSE-APACHE-2.0.txt`.
+- **onnxruntime-web 1.31.1:** MIT, Copyright (c) Microsoft Corporation
+- **Sample photos:** each photo keeps its own licence, listed with its author in `public/data/sample.json` and on the app's Photo credits page. Some are CC BY-SA, so the MIT licence does not cover them.
