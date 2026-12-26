@@ -26,7 +26,7 @@ To publish the app, upload `public/` to any static host. `public/_headers` lets 
 ## How the search works
 
 1. `public/js/finder-worker.js` turns each photo into an embedding (a list of 768 numbers) with the vision encoder of SigLIP 2.
-2. `public/data/kinds.json` holds the embeddings of the text prompts (short phrases) behind each kind of photo, such as *eating* or *resting*. `tools/build-phrases.py` made them.
+2. `public/data/kinds.json` holds the embeddings of the text prompts (short phrases) behind each photo category, such as *eating* or *resting*. `tools/build-phrases.py` made them.
 3. `public/js/rank.js` ranks the photos and shows near-duplicate photos once.
 
 `notebook/care-postcard.ipynb` tests this ranking and explains the limitations.
