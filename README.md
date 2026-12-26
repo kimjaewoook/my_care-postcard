@@ -21,7 +21,7 @@ npm start
 
 Open http://127.0.0.1:8791. The sample album works at once. Adding your own photos loads about 110 MB of model and runtime files from `public/`.
 
-To publish the app, upload `public/` to any static host. `public/_headers` lets the search use multithreading (several CPU cores at once) on Cloudflare Pages, which makes it faster. Our live demo runs this way.
+To publish the app, upload `public/` to any static host. `public/_headers` lets the search use multithreading (several CPU cores at once) on Cloudflare Pages, which makes it faster. Our live demo runs this way. On hosts that cannot send these headers, `public/isolate-sw.js` (a service worker) adds them in the browser.
 
 ## How the search works
 

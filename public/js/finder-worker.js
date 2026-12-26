@@ -1,7 +1,7 @@
 // 사진 한 장씩 읽어 값을 계산한다. 사진은 이 기기 밖으로 나가지 않는다.
 import * as ort from '../vendor/ort.wasm.min.mjs';
 ort.env.wasm.wasmPaths = new URL('../vendor/', import.meta.url).href;
-ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) >> 1)) : 1;
+ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, Math.max(2, (navigator.hardwareConcurrency || 2) - 1)) : 1;
 ort.env.logLevel = 'error';
 let session, loading;
 
