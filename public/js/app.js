@@ -282,8 +282,9 @@ function thanks(id) {
   return [outsideBar('supporter'), h1(t(isNew ? 'thanks' : 'mineTitle', { name: a.name }), t(last ? 'gotSub' : 'thanksSub', { who: p.name, n: p.amount, month: month(new Date(last ? last.at : p.from)) })), h('div.under', null, last && h('p', null, t('charged')), h('p', null, t('planAgain'))), h('div.row', null, c && link('#/card/' + c.id + '/' + id, t('latest'), 'btn'), link('#/support/' + a.id, t('seePage', { name: a.name }), 'btn.second')), box];
 }
 function credits() {
-  const ul = h('ul.credits'); fetch('data/sample.json').then(r => r.json()).then(l => ul.append(...l.map(p => h('li', null, h('img', { src: `sample/${p.id}.jpg`, alt: '', loading: 'lazy' }), h('p', null, link(p.page, p.title), h('span.quiet', null, `${p.author}, ${p.license.replace(/ /g, '\u00a0').replace(/-/g, '\u2011')}`))))));
-  return [h('nav.steps', null, backTo('#/', 'home')), h1(t('credits'), t('creditsSub')), ul, h('section', null, h2(t('software')), h('ul.plain', null, h('li', null, 'SigLIP 2 base patch16-224 (Google), Apache License 2.0'), h('li', null, 'ONNX Runtime Web (Microsoft), MIT License')))];
+  const tight = s => s.replace(/ /g, '\u00a0').replace(/-/g, '\u2011');
+  const ul = h('ul.credits'); fetch('data/sample.json').then(r => r.json()).then(l => ul.append(...l.map(p => h('li', null, h('img', { src: `sample/${p.id}.jpg`, alt: '', loading: 'lazy' }), h('p', null, link(p.page, p.title), h('span.quiet', null, p.author + ', ', p.license_url ? link(p.license_url, tight(p.license)) : tight(p.license)))))));
+  return [h('nav.steps', null, backTo('#/', 'home')), h1(t('credits'), t('creditsSub')), ul, h('section', null, h2(t('software')), h('ul.plain', null, h('li', null, 'SigLIP 2 base patch16-224 (Google), ', link('licences/apache-2.0.txt', 'Apache License 2.0')), h('li', null, t('modelChanged')), h('li', null, 'ONNX Runtime Web (Microsoft), ', link('licences/onnxruntime.txt', 'MIT License'))))];
 }
 const lost = () => [h1(t('lost'), t('lostSub')), link('#/', t('home'), 'btn')];
 

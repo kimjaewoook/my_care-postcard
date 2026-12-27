@@ -35,7 +35,7 @@ To publish the app, upload `public/` to any static host. `public/_headers` lets 
 ## Tests
 
 - `node test/rank-parity.mjs test/rank-cases.json` compares the JavaScript suggestions with our Python version on random dog albums.
-- `test/flow.mjs` and `test/cases.mjs` are end-to-end tests that run the app in Chrome. Set `CHROME` to your Chrome executable path. Both need at least eight photos of your own in `test-output/big/`.
+- `test/flow.mjs` and `test/cases.mjs` are end-to-end tests that run the app in Chrome. Set `CHROME` to your Chrome executable path. Both need at least eight photos of your own in `test-output/big/`. `cases.mjs` also expects at least two suggestions for *Resting*, so include several photos of a dog lying down.
 - The scripts in `tools/` rebuild the prompt embeddings and model files. They expect the original model files in `../model-test/input/model/`. You do not need them to run the app.
 - `test/limit.mjs` checks the rate limit of three new sponsorships an hour, which makes card testing (trying stolen cards) harder. It needs only `CHROME`.
 
@@ -44,4 +44,4 @@ To publish the app, upload `public/` to any static host. `public/_headers` lets 
 - **Code:** MIT, see `LICENSE`
 - **Model:** SigLIP 2 base patch16-224 by Google, Apache 2.0, converted from `onnx-community/siglip2-base-patch16-224-ONNX`. `tools/convert-model.py` keeps the model's quantized 8-bit weights (stored at lower precision to save space) and changes the calculations to 32-bit floating point. The licence text is in `LICENSE-APACHE-2.0.txt`.
 - **onnxruntime-web 1.31.1:** MIT, Copyright (c) Microsoft Corporation. The licence text is in `LICENSE-ONNXRUNTIME.txt`.
-- **Sample photos:** each photo keeps its own licence, listed with its author in `public/data/sample.json` and on the app's Photo credits and licences page. The MIT licence does not cover the photos, and some are CC BY-SA.
+- **Sample photos:** we resized the photos. Each photo keeps its own licence, listed with its author and a licence link in `public/data/sample.json` and on the app's Photo credits and licences page. The MIT licence does not cover the photos, and some are CC BY-SA.
