@@ -131,7 +131,7 @@ function step1(a) {
 const glide = (e, block, now) => e.scrollIntoView({ block, behavior: now || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 const GROUPS = [['concept', ['rest', 'happy', 'outdoors', 'loved']], ['action', ['ball', 'eat']], ['item', ['toy', 'clothes', 'towel']]];
 function step2(a) {
-  let checking = false, openAll = false, shown = [], locked = false, switched = false; const status = h('div.status'), picks = h('div.grid.five'), rest = h('div.grid.many'), more = h('div'), bar = h('div.bar'), note = h('div'), sample = album.source === 'sample', head = h('h2'), results = h('section', { hidden: !draft.kind }, head, h('p.sub', null, t('pickOne')), picks);
+  let checking = false, openAll = false, shown = [], locked = false, switched = false; const status = h('div.status'), picks = h('div.grid.five'), rest = h('div.grid.many'), more = h('div'), bar = h('div.bar'), note = h('div'), sample = album.source === 'sample', head = h('h2'), sub = h('p.sub', { role: 'status' }), results = h('section', { hidden: !draft.kind }, head, sub, picks);
   const tile = i => h('button.tile', { type: 'button', 'aria-pressed': String(draft.pick === i.id), 'aria-label': t('photoN', { n: album.items.indexOf(i) + 1 }), onclick: () => { draft.pick = i.id; keep(); note.replaceChildren(); draw(); } }, h('img', { src: i.url, alt: '' }), h('span.tick', null, icon('check')));
   const fill = (box, list) => { const key = list.map(i => i.id).join(); if (box.dataset.key !== key) { const at = [...box.children].indexOf(document.activeElement); box.replaceChildren(...list.map(i => i.blank ? h('span.tile.wait') : tile(i))); box.dataset.key = key; if (at >= 0) box.children[at]?.focus(); } else [...box.children].forEach((c, k) => { if (!list[k].blank) c.setAttribute('aria-pressed', String(draft.pick === list[k].id)); }); };
   const progress = (v, max, label) => [h('p', null, label), h('progress', { value: v, max, 'aria-label': label })];
@@ -147,18 +147,21 @@ function step2(a) {
       if (bad) s.push(h('p.quiet', null, t(bad === 1 ? 'bad1' : 'bad', { n: bad })));
     }
     const top0 = picks.getBoundingClientRect().top; status.replaceChildren(...s); const moved = picks.getBoundingClientRect().top - top0; if (draft.kind && moved && scrollY > 0) scrollBy({ top: moved, behavior: 'instant' }); // 안내 줄 높이가 바뀌어도 보던 사진은 제자리에 둔다
-    let list = draft.kind ? best(draft.kind, a.species) : []; checking = !sample && m.state !== 'failed' && read < total; const was = shown.indexOf(draft.pick), it = was >= 0 && all.find(i => i.id === draft.pick);
+    const before = checking;
+    let list = draft.kind ? best(draft.kind, sample ? 'dog' : a.species) : []; checking = !sample && m.state !== 'failed' && read < total; const was = shown.indexOf(draft.pick), it = was >= 0 && all.find(i => i.id === draft.pick);
     if (it) { list = list.filter(i => i !== it); list.splice(Math.min(was, list.length), 0, it); list = list.slice(0, 5); } // 고른 사진은 추천이 바뀌어도 자리를 지킨다
     if (checking) locked = !!draft.kind; const top5 = list; // 확인하는 동안 나온 사진은 저절로 바꾸지 않는다. 다 끝나 더 맞는 사진이 있으면 버튼을 눌렀을 때 바꾼다
     if (locked) { const cur = shown.map(id => all.find(i => i.id === id)).filter(Boolean); list = [...cur, ...list.filter(i => !cur.includes(i))].slice(0, 5); }
     const better = locked && !checking && (top5.some(i => !list.includes(i)) || list.some(i => !top5.includes(i)));
     if (switched) { switched = false; if (!list.some(i => i.id === draft.pick)) { draft.pick = null; keep(); } } // 장면을 바꿔도 쓰던 사진이 새 추천에 있으면 고른 상태를 지킨다
     if (better && draft.kind) head.textContent = t('soFar', { kind: t(draft.kind) }); // 새로 고치기 전에는 일부만 확인한 추천임을 제목에 남긴다
+    const tip = t(checking || list.length ? !checking && !better && list.length < Math.min(5, total) ? list.length === 1 ? 'pickFew1' : 'pickFew' : 'pickOne' : 'pickNone', { n: list.length, kind: t(draft.kind || 'eat') }); if (sub.textContent !== tip) sub.textContent = tip;
     shown = list.map(i => i.id); fill(picks, checking ? [...list, ...Array.from({ length: Math.max(0, Math.min(5, total) - list.length) }, (_, k) => ({ id: 'wait' + k, blank: true }))] : list);
-    const show = openAll || m.state === 'failed'; more.replaceChildren(!show && draft.kind && !checking && good.length <= shown.length ? link(`#/make/${a.id}/1`, t('otherPhotos')) : good.length ? button(show ? t('hideAll') : t(checking ? 'seeAllNow' : good.length === 1 ? 'seeOne' : draft.kind ? 'seeAll' : 'seeAll0', { n: good.length }), () => { openAll = !openAll; draw(); if (openAll) glide(more, 'start'); }, 'link') : ''); more.hidden = m.state === 'failed'; rest.hidden = !show; if (show) fill(rest, good);
+    const show = openAll || m.state === 'failed'; more.replaceChildren(!show && draft.kind && !checking && good.length <= shown.length ? link(`#/make/${a.id}/1`, t('otherPhotos')) : good.length ? button(show ? t('hideAll') : t(checking ? 'seeAllNow' : good.length === 1 ? 'seeOne' : draft.kind && shown.length ? 'seeAll' : 'seeAll0', { n: good.length }), () => { openAll = !openAll; more.style.marginBottom = ''; draw(); if (openAll) glide(more, 'start'); }, 'link') : ''); more.hidden = m.state === 'failed'; rest.hidden = !show; if (show) fill(rest, good);
     const p = all.find(i => i.id === draft.pick);
     bar.hidden = !draft.kind && !show; const asks = note.childElementCount > 0; bar.classList.toggle('asks', asks); if (asks) { bar.classList.remove('both'); if (note.parentNode !== bar) bar.replaceChildren(note); return; } // 이미 쓴 사진인지는 막대 안에서 물어, 화면을 어디까지 내렸든 답 버튼이 보인다
     bar.replaceChildren(better ? button(t('better'), () => { locked = false; draw(); glide(results, innerWidth < 760 ? 'start' : 'nearest'); }, p ? 'btn.second' : 'btn') : '', p ? h('img', { src: p.url, alt: '' }) : '', p ? button(t('use'), () => use(p), 'btn') : h('p.quiet', null, checking ? t('readBar', { a: read, b: total }) : better ? t('allRead', { n: total }) : t('chooseFirst'))); bar.classList.toggle('both', !!(p && better));
+    const slip = picks.getBoundingClientRect().top - top0; if (before && !checking && scrollY > 0 && slip > 0) { more.style.marginBottom = slip + 'px'; scrollBy({ top: slip, behavior: 'instant' }); } // 추천이 5장보다 적게 끝나 빈 칸이 사라져도 보던 사진은 제자리에 둔다
   }
   async function use(p, sure) {
     const hit = !sure && p.v && store.all('cards').filter(c => c.v && dot(c.v, p.v) >= REUSED).sort((x, y) => dot(y.v, p.v) - dot(x.v, p.v))[0];
@@ -169,7 +172,7 @@ function step2(a) {
     Object.assign(draft, { photo: f.blob, w: f.w, h: f.h, v: p.v, album: album.source }); keep(); go(`#/make/${a.id}/${fromCheck && ready() ? 4 : 3}`);
   }
   stop = watch(draw); draw();
-  return [h1(t('s2'), t('s2sub')), h('div.kinds', null, GROUPS.map(([g, ks]) => h('fieldset', null, h('legend', null, t(g)), radios('kind', ks.map(k => [k, t(k), sample && ['clothes', 'towel'].includes(k)]), draft.kind, k => { if (draft.kind !== k) { switched = true; shown = []; locked = false; } draft.kind = k; keep(); note.replaceChildren(); draw(); glide(results, innerWidth < 760 ? 'start' : 'nearest', checking); say(head.textContent); }, 'chips'), sample && g === 'item' && h('p.quiet.under-chips', null, t('noItems'))))), status, results, more, rest, bar];
+  return [h1(t('s2'), t('s2sub')), h('div.kinds', null, GROUPS.map(([g, ks]) => h('fieldset', null, h('legend', null, t(g)), radios('kind', ks.map(k => [k, t(k), sample && ['clothes', 'towel'].includes(k)]), draft.kind, k => { if (draft.kind !== k) { more.style.marginBottom = ''; switched = true; shown = []; locked = false; } draft.kind = k; keep(); note.replaceChildren(); draw(); glide(results, innerWidth < 760 ? 'start' : 'nearest', checking); say(head.textContent); }, 'chips'), sample && g === 'item' && h('p.quiet.under-chips', null, t('noItems'))))), status, results, more, rest, bar];
 }
 const digits = n => n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }), money = n => 'RM' + digits(+n);
 // 문장 중간에 들어가므로 'Cat food'는 소문자로 바꾸고, 'Royal Canin'이나 'IV drip'은 그대로 둔다

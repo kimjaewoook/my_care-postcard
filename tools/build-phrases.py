@@ -11,4 +11,6 @@ out=[]
 for i,g,ps in K:
     e={'id':i,'group':g,'dog':[vec(p) for p in ps],'cat':[vec(p.replace('dog','cat')) for p in ps]}
     out.append(e)
-(A/'public/data').mkdir(exist_ok=True); (A/'public/data/kinds.json').write_text(json.dumps({'quality':{a:[vec(f'a sharp bright photo of a {a}'),vec(f'a blurry dark photo of a {a}')] for a in('dog','cat')},'kinds':out})); print(len(out))
+F=A/'public/data/kinds.json'; F.parent.mkdir(exist_ok=True); old=json.loads(F.read_text()) if F.exists() else {}; gate={k['id']:k['sure'] for k in old.get('kinds',[]) if 'sure' in k}   # 학습한 판별기는 그대로 둔다
+for e in out: e|={'sure':gate[e['id']]} if e['id'] in gate else {}
+F.write_text(json.dumps(({'bad':old['bad']} if 'bad' in old else {})|{'quality':{a:[vec(f'a sharp bright photo of a {a}'),vec(f'a blurry dark photo of a {a}')] for a in('dog','cat')},'kinds':out})); print(len(out))
